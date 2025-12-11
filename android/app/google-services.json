@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "371405861860",
+    "project_id": "vrkido-dashboard",
+    "storage_bucket": "vrkido-dashboard.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:371405861860:android:650405353bea3da0510df1",
+        "android_client_info": {
+          "package_name": "com.example.vrkido_dashboard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBMWDvmLRQkR9Edr-lTDWA6RHw3E-2sd7E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
