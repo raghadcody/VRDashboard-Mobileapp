@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 class facebookpage extends StatefulWidget {
   const facebookpage({super.key});
@@ -10,6 +11,13 @@ class facebookpage extends StatefulWidget {
 class _facebookpageState extends State<facebookpage> {
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Facebook Page'),
+      ),
+
+
+
+    );
   }
 }
