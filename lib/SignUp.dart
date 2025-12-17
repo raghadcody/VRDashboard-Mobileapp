@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:vrkido_dashboard/Login.dart';
 
+enum UserRole { Doctor, Parent }
+
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
 
@@ -59,6 +61,12 @@ class _signupState extends State<SignUp> {
       ),
     );
   }
+
+  UserRole? _selectedRole;
+
+  // Define the common role selection color
+  final Color roleColor = const Color(0xFF673AB7);
+  final Color loginButtonColor = const Color(0xFF9C66F9);
 
   @override
   Widget build(BuildContext context) {
@@ -133,19 +141,30 @@ class _signupState extends State<SignUp> {
               const SizedBox(height: 10),
 
 
+
               Row(
                 children: [
-
+                  // DOCTOR BUTTON
                   Expanded(
                     child: SizedBox(
                       height: 55,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        // 2. DOCTOR BUTTON LOGIC: Set role to Doctor
+                        onPressed: () {
+                          setState(() {
+                            _selectedRole = UserRole.Doctor;
+                          });
+                        },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF673AB7),
-                          foregroundColor: Colors.white,
+                          // Style is based on selection state
+                          backgroundColor: _selectedRole == UserRole.Doctor ? roleColor : Colors.white,
+                          foregroundColor: _selectedRole == UserRole.Doctor ? Colors.white : roleColor,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
+                            side: BorderSide(
+                              color: _selectedRole == UserRole.Doctor ? roleColor : roleColor,
+                              width: _selectedRole == UserRole.Doctor ? 0 : 1.5,
+                            ),
                           ),
                           elevation: 0,
                         ),
@@ -157,17 +176,24 @@ class _signupState extends State<SignUp> {
                     ),
                   ),
 
-                  const SizedBox(width: 15),
+                  SizedBox(width: 15),
 
-
+                  // PARENT BUTTON
                   Expanded(
                     child: SizedBox(
                       height: 55,
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF673AB7),
-                          foregroundColor: Colors.white,
+                      child: OutlinedButton(
+                        // 3. PARENT BUTTON LOGIC: Set role to Parent
+                        onPressed: () {
+                          setState(() {
+                            _selectedRole = UserRole.Parent;
+                          });
+                        },
+                        // Style is based on selection state
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: _selectedRole == UserRole.Parent ? roleColor : Colors.white,
+                          foregroundColor: _selectedRole == UserRole.Parent ? Colors.white : roleColor,
+                          side:  BorderSide(color: roleColor, width: 1.5),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -280,6 +306,15 @@ class _signupState extends State<SignUp> {
                 height: 55,
                 child: ElevatedButton(
                   onPressed: ()  async{
+
+
+                    // 🌟 4. ENFORCED CHECK BEFORE LOGIN 🌟
+                    if (_selectedRole == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Please select either Parent or Doctor first.'))
+                      );
+                      return; // Stop execution if no role is selected
+                    }
                     try{
                      await FirebaseAuth.instance.createUserWithEmailAndPassword(email: emailcontroller.text.trim(), password: passwordcontroller.text.trim(), );
 
@@ -331,8 +366,6 @@ class _signupState extends State<SignUp> {
                   _SocialIcon(iconName: 'Facebook'),
                   const SizedBox(width: 20),
                   _SocialIcon(iconName: 'Google'),
-                  const SizedBox(width: 20),
-                  _SocialIcon(iconName: 'Apple'),
                 ],
               ),
 

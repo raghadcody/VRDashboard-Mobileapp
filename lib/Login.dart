@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:vrkido_dashboard/SignUp.dart';
 import 'package:vrkido_dashboard/onboarding.dart';
 
+// Define an enum for clarity outside the widget class
+enum UserRole { Doctor, Parent }
+
 class Login extends StatefulWidget {
   Login({super.key});
 
@@ -17,6 +20,13 @@ final emailcontroller = TextEditingController();
 final passwordcontroller = TextEditingController();
 
 class _loginState extends State<Login> {
+  // 1. STATE VARIABLE: Tracks the selected role
+  UserRole? _selectedRole;
+
+  // Define the common role selection color
+  final Color roleColor = const Color(0xFF673AB7);
+  final Color loginButtonColor = const Color(0xFF9C66F9);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,11 +67,11 @@ class _loginState extends State<Login> {
                 const SizedBox(height: 50),
                 Center(
                   child: Text('Welcome Back',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF673AB7),
-                  ),
+                    style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF673AB7),
+                    ),
                   ),
                 ),
 
@@ -125,38 +135,47 @@ class _loginState extends State<Login> {
 
                       const SizedBox(height: 30),
 
-                       Row(
-                         children: [
-                           Text(
+                      Row(
+                        children: [
+                          Text(
                             'Select your Role',
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.grey,
                             ),
-                           ),
-                         ],
-                       ),
+                          ),
+                        ],
+                      ),
 
-                       SizedBox(height: 5),
+                      SizedBox(height: 5),
 
                       Row(
                         children: [
+                          // DOCTOR BUTTON
                           Expanded(
                             child: SizedBox(
                               height: 55,
                               child: ElevatedButton(
-                                onPressed: ()
-                                {
+                                // 2. DOCTOR BUTTON LOGIC: Set role to Doctor
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedRole = UserRole.Doctor;
+                                  });
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor:  Color(0xFF673AB7),
-                                  foregroundColor: Colors.white,
+                                  // Style is based on selection state
+                                  backgroundColor: _selectedRole == UserRole.Doctor ? roleColor : Colors.white,
+                                  foregroundColor: _selectedRole == UserRole.Doctor ? Colors.white : roleColor,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
+                                    side: BorderSide(
+                                      color: _selectedRole == UserRole.Doctor ? roleColor : roleColor,
+                                      width: _selectedRole == UserRole.Doctor ? 0 : 1.5,
+                                    ),
                                   ),
                                   elevation: 0,
                                 ),
-                                child:  Text(
+                                child: const Text(
                                   'Doctor',
                                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                                 ),
@@ -164,19 +183,24 @@ class _loginState extends State<Login> {
                             ),
                           ),
 
-                           SizedBox(width: 15),
+                          SizedBox(width: 15),
 
+                          // PARENT BUTTON
                           Expanded(
                             child: SizedBox(
                               height: 55,
                               child: OutlinedButton(
+                                // 3. PARENT BUTTON LOGIC: Set role to Parent
                                 onPressed: () {
-
+                                  setState(() {
+                                    _selectedRole = UserRole.Parent;
+                                  });
                                 },
+                                // Style is based on selection state
                                 style: OutlinedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF673AB7), // Text color
-                                  side:  BorderSide(color: Color(0xFF673AB7), width: 1.5), // Border color
+                                  backgroundColor: _selectedRole == UserRole.Parent ? roleColor : Colors.white,
+                                  foregroundColor: _selectedRole == UserRole.Parent ? Colors.white : roleColor,
+                                  side:  BorderSide(color: roleColor, width: 1.5),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -192,7 +216,7 @@ class _loginState extends State<Login> {
                         ],
                       ),
 
-                       SizedBox(height: 30),
+                      SizedBox(height: 30),
 
                       Center(
                         child: SizedBox(
@@ -201,11 +225,28 @@ class _loginState extends State<Login> {
                           child:
                           ElevatedButton(
                             onPressed: ()  async{
-                              try{
-                                await FirebaseAuth.instance.signInWithEmailAndPassword(email: emailcontroller.text.trim(), password: passwordcontroller.text.trim(),);
+
+                              // 🌟 4. ENFORCED CHECK BEFORE LOGIN 🌟
+                              if (_selectedRole == null) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Login successfully'))
+                                    const SnackBar(content: Text('Please select either Parent or Doctor first.'))
                                 );
+                                return; // Stop execution if no role is selected
+                              }
+
+                              // Proceed with login only if a role is selected
+                              try{
+                                await FirebaseAuth.instance.signInWithEmailAndPassword(
+                                  email: emailcontroller.text.trim(),
+                                  password: passwordcontroller.text.trim(),
+                                );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Login successfully as ${_selectedRole == UserRole.Doctor ? "Doctor" : "Parent"}'))
+                                );
+
+                                // You would typically navigate to the next screen here
+                                // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => HomeScreen(role: _selectedRole)));
+
                               }catch(e){
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(content: Text(e.toString()))
@@ -213,7 +254,7 @@ class _loginState extends State<Login> {
                               }
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF9C66F9),
+                              backgroundColor: loginButtonColor,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
@@ -233,27 +274,9 @@ class _loginState extends State<Login> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
 
 
-
-                      Align(
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Forget Password?',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ),
-
-
-                      const SizedBox(height: 50),
-
-
-
-                      SizedBox(height: 40),
+                      SizedBox(height: 150),
                       Center(
                         child: RichText(
                           text: TextSpan(
@@ -284,13 +307,10 @@ class _loginState extends State<Login> {
                           ),
                         ),
                       ),
+
                     ],
                   ),
                 ),
-
-
-
-
               ],
             ),
           ),

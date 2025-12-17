@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vrkido_dashboard/SignUp.dart';
 import 'package:vrkido_dashboard/login.dart';
-import 'package:vrkido_dashboard/Login.dart';
+
 
 class onboarding1 extends StatefulWidget
 {
@@ -69,7 +69,9 @@ class _onboarding1State extends State<onboarding1>
           {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) =>  SignUp()),
+              MaterialPageRoute(
+                builder: (context) =>  Login(),
+              ),
             );
 
           },
